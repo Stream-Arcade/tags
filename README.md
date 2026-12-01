@@ -9,7 +9,7 @@ and every app gets it with the next release.
 ## Installation
 
 ```sh
-pnpm add github:Stream-Arcade/tags#v1.0.0
+pnpm add github:Stream-Arcade/tags#v1.1.0
 ```
 
 `dist/` is committed, so installing needs no build step. Peer dependency: `react >= 18`.
@@ -21,8 +21,73 @@ Render it once, anywhere in the app. It renders nothing and writes into the `<he
 ```tsx
 import { Tags } from '@stream-arcade/tags';
 
-<Tags consent={{ analytics: hasConsent }} />;
+<Tags app="geogrid" consent={{ analytics: hasConsent }} disabled={import.meta.env.DEV} />;
 ```
+
+`app` is the app's id (the game id, or `homepage`). Analytics sends it with every event.
+
+The tags land between two comments in the `<head>`, so they are easy to find in the devtools:
+
+```html
+<!-- @stream-arcade/tags -->
+<script data-sat-id="posthog">…</script>
+<!-- /@stream-arcade/tags -->
+```
+
+## PostHog
+
+Every app loads PostHog through `defaultTags` once the visitor allows `analytics`. All apps
+share one PostHog project and, being on one origin, one visitor id, so a visitor's way from
+the homepage into the games is one journey. Pageviews, clicks and session replays come
+without any code.
+
+The events all games share have helpers, so every game sends the same names and
+properties (listed in `infra/docs/analytics.md`):
+
+```ts
+import {
+  gameAbandoned,
+  gameFinished,
+  gameStarted,
+  lobbyCreated,
+  lobbyJoined,
+  shareClicked,
+} from '@stream-arcade/tags';
+
+lobbyCreated();
+lobbyJoined({ players: 3 });
+gameStarted({ mode: 'solo', players: 1, variant: 'blitz' });
+gameFinished({ score: 4200, won: true }); // adds duration_s and the start's properties
+gameAbandoned(); // only if a game runs: call it when the game view goes away
+shareClicked({ content: 'invite', target: 'clipboard' });
+```
+
+A game still running when the tab closes is sent as `game_abandoned` by beacon.
+
+Anything else, and the signed-in player:
+
+```ts
+import { identify, resetIdentity, track } from '@stream-arcade/tags';
+
+track('hint_used', { stage: 2 }); // snake_case, no personal data in properties
+identify(user.id); // after sign-in and on every load while signed in
+resetIdentity(); // on sign-out
+```
+
+All of them do nothing without consent and on the server.
+
+Withdrawing the consent opts PostHog out (`revoke` of the tag), allowing it again opts it back
+in, without a reload.
+
+The project key and host are read from `.env` **when this package is built** and baked into
+`dist/`; the apps need no PostHog configuration. Without them `defaultTags` has no PostHog
+and the build warns.
+
+| Variable               | Value                                                        |
+| ---------------------- | ------------------------------------------------------------ |
+| `VITE_POSTHOG_KEY`     | project token (`phc_…`), public by design                    |
+| `VITE_POSTHOG_HOST`    | `/ingest` (the platform's proxy) or `https://eu.i.posthog.com` |
+| `VITE_POSTHOG_UI_HOST` | `https://eu.posthog.com`, needed when the host is the proxy  |
 
 ## Consent
 
@@ -50,12 +115,14 @@ import { Tags, defaultTags, plausible } from '@stream-arcade/tags';
     { id: 'verify', element: 'meta', attrs: { name: 'google-site-verification', content: '…' } },
     { id: 'my-script', element: 'script', category: 'marketing', attrs: { src: '/x.js', defer: true } },
     { id: 'my-inline', element: 'script', content: 'window.myFlag = true;' },
+    // `revoke` runs when the tag is taken out again, e.g. after consent was withdrawn
+    { id: 'my-sdk', element: 'script', category: 'analytics', content: 'mySdk.start()', revoke: 'mySdk.stop()' },
   ]}
   disabled={import.meta.env.DEV} // loads nothing
 />;
 ```
 
-A tag is `{ id, element, category?, attrs?, content? }` with `element` being `'script'`,
+A tag is `{ id, element, category?, attrs?, content?, revoke? }` with `element` being `'script'`,
 `'meta'` or `'link'`. The `id` must be unique; a tag whose id is already in the document is
 not inserted again.
 
@@ -67,6 +134,7 @@ Presets return ready-made tags and take `{ category }` to change the consent cat
 | `googleTagManager('GTM-XXXXXXX')`        | Google Tag Manager   |
 | `googleAnalytics('G-XXXXXXXXXX')`        | Google Analytics 4   |
 | `plausible('domain', { src })`           | Plausible            |
+| `posthog('phc_…', { apiHost, uiHost })`  | PostHog              |
 
 ## Without React
 
@@ -86,7 +154,8 @@ does not load them a second time.
 
 ```sh
 pnpm install
-pnpm build   # writes dist/ – commit it, it's what consumers install
+cp .env.example .env   # fill in the PostHog values, see above
+pnpm build             # writes dist/ – commit it, it's what consumers install
 ```
 
 Release: bump the version in `package.json`, run `pnpm build`, commit, then `git tag vX.Y.Z` and push the tag.

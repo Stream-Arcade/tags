@@ -9,11 +9,21 @@ export interface Tag {
     attrs?: Record<string, string | boolean>;
     /** Inline code of a `<script>`. */
     content?: string;
+    /**
+     * Inline code run when the tag is taken out again because the consent or the list changed,
+     * e.g. to stop a script that keeps running after its `<script>` is gone.
+     */
+    revoke?: string;
 }
 /** `true` allows every category, `false`/`undefined` only `'necessary'`. */
 export type TagConsent = boolean | Partial<Record<TagCategory, boolean>>;
 /** Marks the elements this package put into the `<head>`. */
 export declare const TAG_ID_ATTRIBUTE = "data-sat-id";
+/** Text of the HTML comments that enclose the tags in the `<head>`. */
+export declare const TAG_MARKERS: {
+    readonly start: " @stream-arcade/tags ";
+    readonly end: " /@stream-arcade/tags ";
+};
 export interface PresetOptions {
     category?: TagCategory;
 }
@@ -34,6 +44,15 @@ export declare function plausible(domain: string, options?: PlausibleOptions): T
 export declare const defaultTags: Tag[];
 /** The tags whose category is covered by `consent`. */
 export declare function selectTags(tags: Tag[], consent?: TagConsent): Tag[];
+/**
+ * Inserts one tag between the marker comments in the `<head>`. Returns `null` if a tag with
+ * its id is already in the document (e.g. rendered by the server).
+ */
+export declare function insertTag(tag: Tag): Element | null;
+/** Takes an inserted tag out again; with `revoke`, its `revoke` code runs too. */
+export declare function removeTag(el: Element, tag: Tag, { revoke }?: {
+    revoke?: boolean | undefined;
+}): void;
 /**
  * Inserts the allowed tags into the `<head>` and returns a function that removes them
  * again. A tag whose id is already in the document (e.g. rendered by the server) is skipped.

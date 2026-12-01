@@ -8,6 +8,8 @@ export interface TagsProps {
     consent?: TagConsent;
     /** Loads nothing, e.g. `disabled={import.meta.env.DEV}`. */
     disabled?: boolean;
+    /** The app's id, e.g. the game id `'geogrid'`. Analytics sends it with every event as `app`. */
+    app?: string;
 }
 /** Renders nothing; keeps the `<head>` in sync with the tag list and the consent. */
-export declare function Tags({ tags, extra, consent, disabled }: TagsProps): null;
+export declare function Tags({ tags, extra, consent, disabled, app }: TagsProps): null;
