@@ -8,3 +8,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** package.json's version, replaced at build (vite.config.ts). */
+declare const __TAGS_VERSION__: string;

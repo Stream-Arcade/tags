@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 
 // The VITE_ variables from .env are baked into dist/ here, at the package's build. The apps
@@ -15,7 +16,10 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+
   return {
+    define: { __TAGS_VERSION__: JSON.stringify(version) },
     build: {
       lib: {
         entry: { index: 'src/index.ts', core: 'src/core.ts' },

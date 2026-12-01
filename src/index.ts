@@ -1,7 +1,8 @@
 export { Tags, type TagsProps } from './Tags.js';
 export {
   TAG_ID_ATTRIBUTE,
-  TAG_MARKERS,
+  TAGS_VERSION,
+  VERSION_META_NAME,
   applyTags,
   defaultTags,
   googleAnalytics,
@@ -11,6 +12,7 @@ export {
   removeTag,
   selectTags,
   tagsToHtml,
+  versionMeta,
   type PlausibleOptions,
   type PresetOptions,
   type Tag,

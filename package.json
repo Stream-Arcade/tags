@@ -1,6 +1,6 @@
 {
   "name": "@stream-arcade/tags",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "The StreamArcade head tags (analytics and co.) as a React component, with overridable tags and consent.",
   "type": "module",
   "packageManager": "pnpm@12.6.0",

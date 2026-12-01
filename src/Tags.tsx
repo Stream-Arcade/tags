@@ -1,5 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { defaultTags, insertTag, removeTag, selectTags, type Tag, type TagConsent } from './core.js';
+import {
+  defaultTags,
+  insertTag,
+  removeTag,
+  selectTags,
+  versionMeta,
+  type Tag,
+  type TagConsent,
+} from './core.js';
 import { APP_ATTRIBUTE } from './posthog.js';
 
 export interface TagsProps {
@@ -22,6 +30,11 @@ export function Tags({ tags = defaultTags, extra, consent, disabled = false, app
   const key = JSON.stringify(active);
   // What this component put into the <head>, by tag id.
   const inserted = useRef(new Map<string, [Element, Tag]>());
+
+  // Says which version of the tags is on the page, with or without consent.
+  useEffect(() => {
+    versionMeta();
+  }, []);
 
   useEffect(() => {
     if (app) document.documentElement.setAttribute(APP_ATTRIBUTE, app);

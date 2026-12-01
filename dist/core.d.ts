@@ -19,11 +19,10 @@ export interface Tag {
 export type TagConsent = boolean | Partial<Record<TagCategory, boolean>>;
 /** Marks the elements this package put into the `<head>`. */
 export declare const TAG_ID_ATTRIBUTE = "data-sat-id";
-/** Text of the HTML comments that enclose the tags in the `<head>`. */
-export declare const TAG_MARKERS: {
-    readonly start: " @stream-arcade/tags ";
-    readonly end: " /@stream-arcade/tags ";
-};
+/** `name` of the `<meta>` that says which version of this package is on the page. */
+export declare const VERSION_META_NAME = "app-tag";
+/** This package's version as its release tag, e.g. `v1.1.2` (from package.json at build). */
+export declare const TAGS_VERSION: string;
 export interface PresetOptions {
     category?: TagCategory;
 }
@@ -45,7 +44,12 @@ export declare const defaultTags: Tag[];
 /** The tags whose category is covered by `consent`. */
 export declare function selectTags(tags: Tag[], consent?: TagConsent): Tag[];
 /**
- * Inserts one tag between the marker comments in the `<head>`. Returns `null` if a tag with
+ * The `<meta name="app-tag">` in the `<head>`, added if missing. The tags are inserted
+ * right after it.
+ */
+export declare function versionMeta(): HTMLMetaElement;
+/**
+ * Inserts one tag into the `<head>`, after the version meta and the tags before it. Returns `null` if a tag with
  * its id is already in the document (e.g. rendered by the server).
  */
 export declare function insertTag(tag: Tag): Element | null;
@@ -58,5 +62,8 @@ export declare function removeTag(el: Element, tag: Tag, { revoke }?: {
  * again. A tag whose id is already in the document (e.g. rendered by the server) is skipped.
  */
 export declare function applyTags(tags: Tag[], consent?: TagConsent): () => void;
-/** The allowed tags as HTML, for a server that fills the `<head>` of `index.html` itself. */
+/**
+ * The version meta and the allowed tags as HTML, for a server that fills the `<head>` of
+ * `index.html` itself.
+ */
 export declare function tagsToHtml(tags: Tag[], consent?: TagConsent): string;

@@ -9,7 +9,7 @@ and every app gets it with the next release.
 ## Installation
 
 ```sh
-pnpm add github:Stream-Arcade/tags#v1.1.1
+pnpm add github:Stream-Arcade/tags#v1.1.2
 ```
 
 `dist/` is committed, so installing needs no build step. Peer dependency: `react >= 18`.
@@ -26,12 +26,12 @@ import { Tags } from '@stream-arcade/tags';
 
 `app` is the app's id (the game id, or `homepage`). Analytics sends it with every event.
 
-The tags land between two comments in the `<head>`, so they are easy to find in the devtools:
+Every page gets a meta tag with the version of this package, with or without consent, and
+the tags are inserted right after it. To check what a page runs, look for it in the `<head>`:
 
 ```html
-<!-- @stream-arcade/tags -->
+<meta name="app-tag" content="v1.1.2" />
 <script data-sat-id="posthog">…</script>
-<!-- /@stream-arcade/tags -->
 ```
 
 ## PostHog

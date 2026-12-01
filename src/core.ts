@@ -25,8 +25,11 @@ export type TagConsent = boolean | Partial<Record<TagCategory, boolean>>;
 /** Marks the elements this package put into the `<head>`. */
 export const TAG_ID_ATTRIBUTE = 'data-sat-id';
 
-/** Text of the HTML comments that enclose the tags in the `<head>`. */
-export const TAG_MARKERS = { start: ' @stream-arcade/tags ', end: ' /@stream-arcade/tags ' } as const;
+/** `name` of the `<meta>` that says which version of this package is on the page. */
+export const VERSION_META_NAME = 'app-tag';
+
+/** This package's version as its release tag, e.g. `v1.1.2` (from package.json at build). */
+export const TAGS_VERSION = `v${__TAGS_VERSION__}`;
 
 export interface PresetOptions {
   category?: TagCategory;
@@ -124,31 +127,25 @@ export function selectTags(tags: Tag[], consent?: TagConsent): Tag[] {
   });
 }
 
-function findMarker(text: string): Comment | undefined {
-  for (const node of document.head.childNodes) {
-    if (node.nodeType === Node.COMMENT_NODE && (node as Comment).data === text) {
-      return node as Comment;
-    }
-  }
-  return undefined;
-}
-
-/** The comment that closes the tags in the `<head>`; both comments are added if missing. */
-function endMarker(): Comment {
-  const found = findMarker(TAG_MARKERS.end);
+/**
+ * The `<meta name="app-tag">` in the `<head>`, added if missing. The tags are inserted
+ * right after it.
+ */
+export function versionMeta(): HTMLMetaElement {
+  const found = document.head.querySelector<HTMLMetaElement>(`meta[name="${VERSION_META_NAME}"]`);
   if (found) return found;
-  const start = findMarker(TAG_MARKERS.start);
-  const end = document.createComment(TAG_MARKERS.end);
-  if (start) start.after(end);
-  else document.head.append(document.createComment(TAG_MARKERS.start), end);
-  return end;
+  const meta = document.createElement('meta');
+  meta.name = VERSION_META_NAME;
+  meta.content = TAGS_VERSION;
+  document.head.appendChild(meta);
+  return meta;
 }
 
-/** Drops the comments once no tag is left in the `<head>`. */
-function removeEmptyMarkers() {
-  if (document.head.querySelector(`[${TAG_ID_ATTRIBUTE}]`)) return;
-  findMarker(TAG_MARKERS.start)?.remove();
-  findMarker(TAG_MARKERS.end)?.remove();
+/** The last tag after the version meta, so new ones keep the order of the list. */
+function insertionPoint(): Element {
+  let last: Element = versionMeta();
+  while (last.nextElementSibling?.hasAttribute(TAG_ID_ATTRIBUTE)) last = last.nextElementSibling;
+  return last;
 }
 
 function runInline(code: string) {
@@ -159,7 +156,7 @@ function runInline(code: string) {
 }
 
 /**
- * Inserts one tag between the marker comments in the `<head>`. Returns `null` if a tag with
+ * Inserts one tag into the `<head>`, after the version meta and the tags before it. Returns `null` if a tag with
  * its id is already in the document (e.g. rendered by the server).
  */
 export function insertTag(tag: Tag): Element | null {
@@ -172,7 +169,7 @@ export function insertTag(tag: Tag): Element | null {
   // Scripts inserted by code run in any order unless async is switched off.
   if (el instanceof HTMLScriptElement && el.src && tag.attrs?.async !== true) el.async = false;
   if (tag.content != null) el.textContent = tag.content;
-  endMarker().before(el);
+  insertionPoint().after(el);
   return el;
 }
 
@@ -180,7 +177,6 @@ export function insertTag(tag: Tag): Element | null {
 export function removeTag(el: Element, tag: Tag, { revoke = false } = {}): void {
   el.remove();
   if (revoke && tag.revoke) runInline(tag.revoke);
-  removeEmptyMarkers();
 }
 
 /**
@@ -200,11 +196,13 @@ function escapeAttribute(value: string) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
-/** The allowed tags as HTML, for a server that fills the `<head>` of `index.html` itself. */
+/**
+ * The version meta and the allowed tags as HTML, for a server that fills the `<head>` of
+ * `index.html` itself.
+ */
 export function tagsToHtml(tags: Tag[], consent?: TagConsent): string {
-  const selected = selectTags(tags, consent);
-  if (selected.length === 0) return '';
-  const html = selected
+  const meta = `<meta name="${VERSION_META_NAME}" content="${TAGS_VERSION}" />`;
+  const html = selectTags(tags, consent)
     .map((tag) => {
       const all: Record<string, string | boolean> = { [TAG_ID_ATTRIBUTE]: tag.id, ...tag.attrs };
       const attrs = Object.entries(all)
@@ -218,5 +216,5 @@ export function tagsToHtml(tags: Tag[], consent?: TagConsent): string {
       return `<script ${attrs}>${content}</script>`;
     })
     .join('\n');
-  return `<!--${TAG_MARKERS.start}-->\n${html}\n<!--${TAG_MARKERS.end}-->`;
+  return html ? `${meta}\n${html}` : meta;
 }

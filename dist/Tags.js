@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { defaultTags, insertTag, removeTag, selectTags } from "./core.js";
+import { defaultTags, insertTag, removeTag, selectTags, versionMeta } from "./core.js";
 import { APP_ATTRIBUTE } from "./posthog.js";
 // src/Tags.tsx
 /** Renders nothing; keeps the `<head>` in sync with the tag list and the consent. */
@@ -7,6 +7,9 @@ function Tags({ tags = defaultTags, extra, consent, disabled = false, app }) {
 	const active = disabled ? [] : selectTags(extra ? [...tags, ...extra] : tags, consent);
 	const key = JSON.stringify(active);
 	const inserted = useRef(/* @__PURE__ */ new Map());
+	useEffect(() => {
+		versionMeta();
+	}, []);
 	useEffect(() => {
 		if (app) document.documentElement.setAttribute(APP_ATTRIBUTE, app);
 	}, [app]);
