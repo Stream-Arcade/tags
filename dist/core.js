@@ -61,8 +61,8 @@ function plausible(domain, options = {}) {
 * platform-wide tag; apps pick it up with the next release.
 */
 var defaultTags = [...posthog("phc_qwAHHtbmUiJaQBgaVcXKNainq7utfEqeiTn8LuMFMmMC", {
-	apiHost: "https://eu.i.posthog.com",
-	uiHost: void 0
+	apiHost: "/ingest",
+	uiHost: "https://eu.posthog.com"
 })];
 /** The tags whose category is covered by `consent`. */
 function selectTags(tags, consent) {

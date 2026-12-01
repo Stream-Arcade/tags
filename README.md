@@ -9,7 +9,7 @@ and every app gets it with the next release.
 ## Installation
 
 ```sh
-pnpm add github:Stream-Arcade/tags#v1.1.0
+pnpm add github:Stream-Arcade/tags#v1.1.1
 ```
 
 `dist/` is committed, so installing needs no build step. Peer dependency: `react >= 18`.
