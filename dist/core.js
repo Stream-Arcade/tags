@@ -5,7 +5,7 @@ var TAG_ID_ATTRIBUTE = "data-sat-id";
 /** `name` of the `<meta>` that says which version of this package is on the page. */
 var VERSION_META_NAME = "app-tag";
 /** This package's version as its release tag, e.g. `v1.1.2` (from package.json at build). */
-var TAGS_VERSION = `v1.1.2`;
+var TAGS_VERSION = `v1.1.3`;
 /** Google Tag Manager, e.g. `googleTagManager('GTM-XXXXXXX')`. */
 function googleTagManager(containerId, options = {}) {
 	const category = options.category ?? "analytics";

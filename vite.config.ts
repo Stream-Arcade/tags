@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
     define: { __TAGS_VERSION__: JSON.stringify(version) },
     build: {
       lib: {
-        entry: { index: 'src/index.ts', core: 'src/core.ts' },
+        entry: { index: 'src/index.ts', core: 'src/core.ts', vite: 'src/vite.ts' },
         formats: ['es'],
         fileName: (_format, name) => `${name}.js`,
       },

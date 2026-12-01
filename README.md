@@ -9,7 +9,7 @@ and every app gets it with the next release.
 ## Installation
 
 ```sh
-pnpm add github:Stream-Arcade/tags#v1.1.2
+pnpm add github:Stream-Arcade/tags#v1.1.3
 ```
 
 `dist/` is committed, so installing needs no build step. Peer dependency: `react >= 18`.
@@ -30,8 +30,18 @@ Every page gets a meta tag with the version of this package, with or without con
 the tags are inserted right after it. To check what a page runs, look for it in the `<head>`:
 
 ```html
-<meta name="app-tag" content="v1.1.2" />
+<meta name="app-tag" content="v1.1.3" />
 <script data-sat-id="posthog">…</script>
+```
+
+To have it in the page source too (View Source, `curl`), add the Vite plugin; it writes the
+meta into `index.html` at build. Without it, `<Tags />` adds the meta in the browser.
+
+```ts
+// vite.config.ts
+import { tagsVersionMeta } from '@stream-arcade/tags/vite';
+
+export default defineConfig({ plugins: [react(), tagsVersionMeta()] });
 ```
 
 ## PostHog
